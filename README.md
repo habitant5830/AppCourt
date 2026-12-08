@@ -1,4 +1,4 @@
-    # AppCourt
+# AppCourt
 
 An open-source Android application for exploring installed applications, understanding their permissions, and examining their privacy footprint.
 
