@@ -47,54 +47,179 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.saveable.rememberSaveable
+import org.thal.appcourt.ui.theme.AppPalette
+import org.thal.appcourt.ui.theme.ThemeMode
+import android.os.Build
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowCompat
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.ArrowBack
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val preferences = getSharedPreferences("appcourt_theme_preferences", MODE_PRIVATE)
+
+        val savedMode = runCatching {
+            ThemeMode.valueOf(
+                preferences.getString("theme_mode", "System") ?: "System"
+            )
+        }.getOrDefault(ThemeMode.System)
+
+        val savedPalette = runCatching {
+            AppPalette.valueOf(
+                preferences.getString("theme_palette", "Aurora") ?: "Aurora"
+            )
+        }.getOrDefault(AppPalette.Aurora)
+
         setContent {
-            AppCourtTheme {
+            var selectedMode by remember {
+                mutableStateOf(savedMode)
+            }
+
+            var selectedPalette by remember {
+                mutableStateOf(savedPalette)
+            }
+
+            val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+
+            val darkTheme = when (selectedMode) {
+                ThemeMode.System -> systemDark
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+            }
+
+            LaunchedEffect(selectedMode) {
+                preferences.edit()
+                    .putString("theme_mode", selectedMode.name)
+                    .apply()
+            }
+
+            LaunchedEffect(selectedPalette) {
+                preferences.edit()
+                    .putString("theme_palette", selectedPalette.name)
+                    .apply()
+            }
+
+            AppCourtTheme(
+                palette = selectedPalette,
+                darkTheme = darkTheme
+            ) {
+                val navigationBarColor = MaterialTheme.colorScheme.background.toArgb()
+
+                SideEffect {
+                    window.navigationBarColor = navigationBarColor
+
+                    WindowCompat.getInsetsController(window, window.decorView)
+                        .isAppearanceLightNavigationBars = !darkTheme
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        window.isNavigationBarContrastEnforced = false
+                    }
+                }
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     AppNavigation(
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
+                        selectedMode = selectedMode,
+                        selectedPalette = selectedPalette,
+                        onModeChange = { selectedMode = it },
+                        onPaletteChange = { selectedPalette = it }
                     )
                 }
             }
         }
     }
+
 }
 
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    onApplicationsClick: () -> Unit = {}
+    onApplicationsClick: () -> Unit = {},
+    onAppearanceClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier.padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "AppCourt",
-            style = MaterialTheme.typography.headlineLarge
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "AppCourt",
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.weight(1f)
+            )
+
+            IconButton(
+                onClick = onAppearanceClick
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
         Text(
             text = "Understand your apps. Know your exposure.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
         )
         HorizontalDivider()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onApplicationsClick),
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable(onClick = onApplicationsClick)
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "▦",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Apps,
+                    contentDescription = "Applications",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -102,6 +227,7 @@ fun HomeScreen(
             ) {
                 Text(
                     text = "Applications",
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge
                 )
 
@@ -112,20 +238,37 @@ fun HomeScreen(
                 )
             }
 
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.headlineMedium
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable { /* keep the existing action */ }
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "◎",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Radar,
+                    contentDescription = "Trackers",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -133,6 +276,7 @@ fun HomeScreen(
             ) {
                 Text(
                     text = "Trackers",
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge
                 )
 
@@ -143,20 +287,37 @@ fun HomeScreen(
                 )
             }
 
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.headlineMedium
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable { /* keep the existing action */ }
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "◉",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Public,
+                    contentDescription = "GAFAM Exposure",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -164,6 +325,7 @@ fun HomeScreen(
             ) {
                 Text(
                     text = "GAFAM Exposure",
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge
                 )
 
@@ -174,20 +336,37 @@ fun HomeScreen(
                 )
             }
 
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.headlineMedium
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable { /* keep the existing action */ }
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "◇",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Security,
+                    contentDescription = "Privacy Guide",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -195,6 +374,7 @@ fun HomeScreen(
             ) {
                 Text(
                     text = "Privacy Guide",
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge
                 )
 
@@ -205,16 +385,25 @@ fun HomeScreen(
                 )
             }
 
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.headlineMedium
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
             )
         }
+        HorizontalDivider()
     }
 }
 
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier) {
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    selectedMode: ThemeMode,
+    selectedPalette: AppPalette,
+    onModeChange: (ThemeMode) -> Unit,
+    onPaletteChange: (AppPalette) -> Unit
+) {
     val navController = rememberNavController()
 
     var selectedApp by remember {
@@ -258,6 +447,21 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             HomeScreen(
                 onApplicationsClick = {
                     navController.navigate("applications")
+                },
+                onAppearanceClick = {
+                    navController.navigate("appearance")
+                }
+            )
+        }
+
+        composable("appearance") {
+            AppearanceScreen(
+                selectedMode = selectedMode,
+                selectedPalette = selectedPalette,
+                onModeChange = onModeChange,
+                onPaletteChange = onPaletteChange,
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -286,6 +490,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
     }
 }
+
 
 @Composable
 fun ApplicationsScreen(
@@ -368,7 +573,15 @@ fun ApplicationsScreen(
         item {
             Text(
                 text = "Applications",
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.shapes.medium
+                    )
+                    .padding(16.dp)
             )
         }
 
@@ -392,7 +605,14 @@ fun ApplicationsScreen(
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Search applications") },
-                singleLine = true
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    cursorColor = MaterialTheme.colorScheme.primary
+                )
             )
         }
 
@@ -404,7 +624,13 @@ fun ApplicationsScreen(
                     FilterChip(
                         selected = selectedFilter == filter,
                         onClick = { selectedFilter = filter },
-                        label = { Text(filter) }
+                        label = { Text(filter) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     )
                 }
             }
@@ -414,9 +640,12 @@ fun ApplicationsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable {
                         onAppClick(app)
-                    },
+                    }
+                    .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
