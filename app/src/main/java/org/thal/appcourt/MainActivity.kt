@@ -1,0 +1,631 @@
+package org.thal.appcourt
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.layout.Column
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import org.thal.appcourt.ui.theme.AppCourtTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.horizontalScroll
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            AppCourtTheme {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    AppNavigation(
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    onApplicationsClick: () -> Unit = {}
+) {
+    Column(
+        modifier = modifier.padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "AppCourt",
+            style = MaterialTheme.typography.headlineLarge
+        )
+        Text(
+            text = "Understand your apps. Know your exposure.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        HorizontalDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onApplicationsClick),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "▦",
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "Applications",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                Text(
+                    text = "Explore installed apps and their privacy footprint.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "◎",
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "Trackers",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                Text(
+                    text = "Discover tracking technologies found in your apps.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "◉",
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "GAFAM Exposure",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                Text(
+                    text = "Understand the presence of major technology companies on your device.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "◇",
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "Privacy Guide",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                Text(
+                    text = "Learn practical ways to improve your digital privacy.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
+    }
+}
+
+@Composable
+fun AppNavigation(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+
+    var selectedApp by remember {
+        mutableStateOf<AppInfo?>(null)
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = "home",
+        modifier = modifier
+    ) {
+        composable("home") {
+            HomeScreen(
+                onApplicationsClick = {
+                    navController.navigate("applications")
+                }
+            )
+        }
+
+        composable("applications") {
+            ApplicationsScreen(
+                onAppClick = { app ->
+                    selectedApp = app
+                    navController.navigate("app-details")
+                }
+            )
+        }
+
+        composable("app-details") {
+            selectedApp?.let { app ->
+                AppDetailsScreen(app = app)
+            }
+        }
+    }
+}
+
+@Composable
+fun ApplicationsScreen(
+    onAppClick: (AppInfo) -> Unit = {}
+) {
+    val context = LocalContext.current
+
+    var apps by remember {
+        mutableStateOf<List<AppInfo>>(emptyList())
+    }
+
+    var searchQuery by remember {
+        mutableStateOf("")
+    }
+
+    var selectedFilter by remember {
+        mutableStateOf("All")
+    }
+
+    LaunchedEffect(Unit) {
+        apps = withContext(Dispatchers.IO) {
+            AppRepository(context).getInstalledApps()
+        }
+    }
+
+    Column(
+        modifier = Modifier.padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Applications",
+            style = MaterialTheme.typography.headlineLarge
+        )
+
+        Text(
+            text = "${apps.size} applications found",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        HorizontalDivider()
+
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Search applications") },
+            singleLine = true
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("All", "System", "User").forEach { filter ->
+                FilterChip(
+                    selected = selectedFilter == filter,
+                    onClick = { selectedFilter = filter },
+                    label = { Text(filter) }
+                )
+            }
+        }
+
+        val filteredApps = apps.filter { app ->
+            val matchesSearch =
+                app.appName.contains(searchQuery, ignoreCase = true) ||
+                        app.packageName.contains(searchQuery, ignoreCase = true)
+
+            val matchesFilter = when (selectedFilter) {
+                "System" -> app.isSystemApp
+                "User" -> !app.isSystemApp
+                else -> true
+            }
+
+            matchesSearch && matchesFilter
+        }
+
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(filteredApps) { app ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onAppClick(app)
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    val iconBitmap = remember(app.appIcon) {
+                        app.appIcon.toBitmap().asImageBitmap()
+                    }
+
+                    Image(
+                        bitmap = iconBitmap,
+                        contentDescription = app.appName,
+                        modifier = Modifier.size(48.dp)
+                    )
+
+                    Column {
+                        Text(
+                            text = app.appName,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Text(
+                            text = app.packageName,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AppDetailsScreen(app: AppInfo) {
+    val totalPermissions = app.permissions.size
+
+    val grantedPermissions = app.permissions.count {
+        it.isGranted
+    }
+
+    val deniedPermissions = totalPermissions - grantedPermissions
+
+    val dangerousPermissions = app.permissions.count {
+        getProtectionLabel(it.protectionLevel) == "Dangerous"
+    }
+
+    val grantedDangerousPermissions = app.permissions.count {
+        getProtectionLabel(it.protectionLevel) == "Dangerous" &&
+                it.isGranted
+    }
+
+    var selectedPermissionFilter by remember {
+        mutableStateOf("All")
+    }
+
+    val filteredPermissions = when (selectedPermissionFilter) {
+        "Granted" -> app.permissions.filter {
+            it.isGranted
+        }
+
+        "Not granted" -> app.permissions.filter {
+            !it.isGranted
+        }
+
+        "Dangerous" -> app.permissions.filter {
+            getProtectionLabel(it.protectionLevel) == "Dangerous"
+        }
+
+        "Granted Dangerous" -> app.permissions.filter {
+            getProtectionLabel(it.protectionLevel) == "Dangerous" &&
+                    it.isGranted
+        }
+
+        else -> app.permissions
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        val iconBitmap = remember(app.appIcon) {
+            app.appIcon.toBitmap().asImageBitmap()
+        }
+
+        Image(
+            bitmap = iconBitmap,
+            contentDescription = app.appName,
+            modifier = Modifier.size(72.dp)
+        )
+
+        Text(
+            text = app.appName,
+            style = MaterialTheme.typography.headlineLarge
+        )
+
+        HorizontalDivider()
+
+        Text(
+            text = "Package Information",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Text(
+            text = "Package name: ${app.packageName}",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Text(
+            text = "Version: ${app.versionName ?: "Unknown"}",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Text(
+            text = if (app.isSystemApp) "System application" else "User application",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        HorizontalDivider()
+
+        Text(
+            text = "Privacy Analysis",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Text(
+            text = "Permission Overview",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PermissionStatCard(
+                    title = "Declared",
+                    count = totalPermissions,
+                    modifier = Modifier.weight(1f)
+                )
+
+                PermissionStatCard(
+                    title = "Granted",
+                    count = grantedPermissions,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PermissionStatCard(
+                    title = "Not granted",
+                    count = deniedPermissions,
+                    modifier = Modifier.weight(1f)
+                )
+
+                PermissionStatCard(
+                    title = "Dangerous",
+                    count = dangerousPermissions,
+                    modifier = Modifier.weight(1f),
+                    accentColor = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PermissionStatCard(
+                    title = "Granted dangerous",
+                    count = grantedDangerousPermissions,
+                    modifier = Modifier.weight(1f),
+                    accentColor = MaterialTheme.colorScheme.error
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+
+        Text(
+            text = "Filter Permissions",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("All", "Granted", "Not granted", "Dangerous", "Granted Dangerous").forEach { filter ->
+                FilterChip(
+                    selected = selectedPermissionFilter == filter,
+                    onClick = {
+                        selectedPermissionFilter = filter
+                    },
+                    label = {
+                        Text(filter)
+                    }
+                )
+            }
+        }
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            filteredPermissions
+                .groupBy { getPermissionCategory(it.name) }
+                .toSortedMap()
+                .forEach { (category, permissions) ->
+
+                    Text(
+                        text = "$category (${permissions.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    permissions.forEach { permission ->
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = permission.name.substringAfterLast("."),
+                                style = MaterialTheme.typography.titleSmall
+                            )
+
+                            Text(
+                                text = permission.name,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Text(
+                                text = if (permission.isGranted) "Granted" else "Not granted",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (permission.isGranted) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                }
+                            )
+
+                            Text(
+                                text = "Protection: ${getProtectionLabel(permission.protectionLevel)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+
+                        HorizontalDivider()
+                    }
+                }
+        }
+        Text(
+            text = "Privacy information for this application will appear here.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+fun PermissionStatCard(
+    title: String,
+    count: Int,
+    modifier: Modifier = Modifier,
+    accentColor: Color = MaterialTheme.colorScheme.primary
+) {
+    Column(
+        modifier = modifier
+            .background(
+                MaterialTheme.colorScheme.surfaceVariant,
+                RoundedCornerShape(12.dp)
+            )
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.headlineMedium,
+            color = accentColor
+        )
+
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    AppCourtTheme {
+        HomeScreen()
+    }
+}
