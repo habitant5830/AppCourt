@@ -65,8 +65,9 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Info
 
 class MainActivity : ComponentActivity() {
 
@@ -558,11 +559,10 @@ fun ApplicationsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = "‹",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
+                Icon(
+                        imageVector = Icons.Rounded.ArrowBack,
+                        contentDescription = "Back"
+                    )
                 Text(
                     text = "Back",
                     style = MaterialTheme.typography.bodyLarge
@@ -623,8 +623,12 @@ fun ApplicationsScreen(
                 listOf("All", "System", "User").forEach { filter ->
                     FilterChip(
                         selected = selectedFilter == filter,
-                        onClick = { selectedFilter = filter },
-                        label = { Text(filter) },
+                        onClick = {
+                            selectedFilter = filter
+                        },
+                        label = {
+                            Text(filter)
+                        },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -777,14 +781,16 @@ fun AppDetailsScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "‹",
-                style = MaterialTheme.typography.headlineMedium
+            Icon(
+                imageVector = Icons.Rounded.ArrowBack,
+                contentDescription = "Back",
+                tint = MaterialTheme.colorScheme.primary
             )
 
             Text(
                 text = "Back",
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -792,45 +798,96 @@ fun AppDetailsScreen(
             app.appIcon.toBitmap().asImageBitmap()
         }
 
-        Image(
-            bitmap = iconBitmap,
-            contentDescription = app.appName,
-            modifier = Modifier.size(72.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Image(
+                bitmap = iconBitmap,
+                contentDescription = app.appName,
+                modifier = Modifier.size(64.dp)
+            )
 
-        Text(
-            text = app.appName,
-            style = MaterialTheme.typography.headlineLarge
-        )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = app.appName,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+
+                Text(
+                    text = if (app.isSystemApp) "System application" else "User application",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
 
         HorizontalDivider()
 
-        Text(
-            text = "Package Information",
-            style = MaterialTheme.typography.titleMedium
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Package Information",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
 
-        Text(
-            text = "Package name: ${app.packageName}",
-            style = MaterialTheme.typography.bodyMedium
-        )
+            HorizontalDivider()
 
-        Text(
-            text = "Version: ${app.versionName ?: "Unknown"}",
-            style = MaterialTheme.typography.bodyMedium
-        )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Package name",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
-        Text(
-            text = if (app.isSystemApp) "System application" else "User application",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
+                Text(
+                    text = app.packageName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Version",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Text(
+                    text = app.versionName ?: "Unknown",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
 
         HorizontalDivider()
 
         Text(
             text = "Privacy Analysis",
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .padding(16.dp)
         )
 
         Text(
@@ -911,7 +968,13 @@ fun AppDetailsScreen(
                     },
                     label = {
                         Text(filter)
-                    }
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 )
             }
         }
@@ -929,6 +992,8 @@ fun AppDetailsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable {
                                 collapsedCategories = if (isExpanded) {
                                     collapsedCategories + category
@@ -936,7 +1001,7 @@ fun AppDetailsScreen(
                                     collapsedCategories - category
                                 }
                             }
-                            .padding(vertical = 8.dp),
+                            .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -946,58 +1011,86 @@ fun AppDetailsScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
 
-                        Text(
-                            text = if (isExpanded) "⌄" else "›",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary
+                        Icon(
+                            imageVector = if (isExpanded) {
+                                Icons.Rounded.ExpandMore
+                            } else {
+                                Icons.Rounded.ChevronRight
+                            },
+                            contentDescription = if (isExpanded) "Collapse category" else "Expand category",
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 
                     if (isExpanded) {
-                        permissions.forEach { permission ->
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = permission.name.substringAfterLast("."),
-                                    style = MaterialTheme.typography.titleSmall
-                                )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            permissions.forEach { permission ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(MaterialTheme.shapes.medium)
+                                        .background(MaterialTheme.colorScheme.surface)
+                                        .padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = permission.name.substringAfterLast("."),
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
 
-                                Text(
-                                    text = permission.name,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                    Text(
+                                        text = permission.name,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
 
-                                Text(
-                                    text = if (permission.isGranted) "Granted" else "Not granted",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (permission.isGranted) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.error
-                                    }
-                                )
+                                    Text(
+                                        text = if (permission.isGranted) "Granted" else "Not granted",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (permission.isGranted) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.error
+                                        }
+                                    )
 
-                                Text(
-                                    text = "Protection: ${getProtectionLabel(permission.protectionLevel)}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
+                                    Text(
+                                        text = "Protection: ${getProtectionLabel(permission.protectionLevel)}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                }
                             }
-
-                            HorizontalDivider()
                         }
                     }
                 }
-            Text(
-                text = "Privacy information for this application will appear here.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+
+                Text(
+                    text = "Privacy information for this application will appear here.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
         }
     }
 }
+
 @Composable
 fun PermissionStatCard(
     title: String,
@@ -1007,12 +1100,10 @@ fun PermissionStatCard(
 ) {
     Column(
         modifier = modifier
-            .background(
-                MaterialTheme.colorScheme.surfaceVariant,
-                RoundedCornerShape(12.dp)
-            )
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = count.toString(),
